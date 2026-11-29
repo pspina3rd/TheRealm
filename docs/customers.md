@@ -141,8 +141,7 @@ street"* (limits him to his street).
 - **How she shares, where she usually sits:** volume high · signal middle ·
   certainty low · accuracy middle · openness high.
 - **How she talks:** quick, hesitant, explains more than she needs to,
-  thinks out loud. (*Hesitant* is Phil's, 24 November, replacing my
-  *apologetic*, which writers read as her running herself down.)
+  thinks out loud. **[P, 24 November: *hesitant*]**
 
 ### Wren's notebook
 

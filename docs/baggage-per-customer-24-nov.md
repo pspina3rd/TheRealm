@@ -48,3 +48,7 @@ running herself down, and they were removed:
 
 **Two of Ilse's responses rest on a notebook line not yet ruled on:** the
 dug-up street (one of her four flagged lines).
+
+**Phil, 24 November:** *hesitant* replaces my *apologetic* in Wren's sheet.
+The note saying why is kept here, not on her sheet, so that writers reading
+her sheet are not steered by it.
