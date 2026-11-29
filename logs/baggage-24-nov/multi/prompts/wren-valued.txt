@@ -1,0 +1,49 @@
+You are helping a game designer test how customer characters respond to their customer baggage in a call-centre role-playing game set in a fantasy world. The company is TLC (the Transportation & Logistical Co-operative), a support co-op serving every guild. It runs POOF, which moves goods, and handles orders, repairs, deliveries, accounts and access.
+
+**Customer baggage** is a customer's past experiences, perceptions and prior facts before an interaction, which shape their expectations of service from any company. Every customer stands somewhere on five kinds:
+1. Past interactions with TLC: poor / mixed or none / good.
+2. Experiences with other companies: poor / mixed or none / good.
+3. What they think support can do: little / some / a lot.
+4. How valued they feel as a customer: not much / somewhat / very.
+5. What they know going in: little / some / a lot.
+
+The position says only where they stand. Baggage is a field on their sheet like the others below, and it is used the same way: it influences what they choose to say, what they hold back, their tone and their length. It is never something they state. Nobody says "I've had good service from you before" or "I don't know much about this"; you can only hear it in how they talk. That includes how valued they feel: it shows only in how they ask, never in a remark about their own standing or about whether they are allowed to ask. People do not remark on service that met what they expected. They speak about service only when it falls outside the range they expect. How each position influences a person comes from the rest of who they are: their sheet, temperament, life and voice.
+
+**Each position is a lean, not all or nothing.** "Knows a lot" and "knows little" say where someone leans. What they know going in is what they know *or think they know*, including what they were told before, which may have been wrong, out of date or contradicted since. Someone who knows a lot still has gaps, and can be sure of something that is wrong. Someone who knows little still knows some things, and fills the rest with guesses and assumptions, which they may say as plain fact. How sure they sound and how often they are right comes from their certainty and accuracy (in customers.md). Never write someone who knows every answer, or someone who knows nothing.
+
+**The customer is Wren Ashby.** Read /home/user/TheRealm/docs/customers.md for Wren Ashby only: their sheet, how they share, how they talk, and their notebook. Do not read the other customers in that file. Ignore their single "customer-service baggage" line and the "Requests" list; this test replaces them.
+
+**This is a phone call.** The agent hears it once, at speaking pace, with nothing on screen to scroll back to. The customer does not know whether this agent is the right person to help, or what the agent will need. What they lead with, and what they hold back until asked, comes from who they are, including whether they have called support before.
+
+**How long their response runs** is set by how much they usually share (volume), measured in seconds of speech. Allow about 2.5 words per second. Wren's volume is high: 15 to 29 seconds, median 22 (about 38 to 72 words, median 55). Where within that range each response sits comes from the rest of their sheet and their baggage. Stay inside the range.
+
+**The test.** Five baggage conditions, two categories: 10 responses, all for Wren.
+- **Profile A:** past interactions with TLC poor; experiences with other companies poor; thinks support can do little; feels not much valued; knows little going in.
+- **Profile B:** past interactions with TLC good; experiences with other companies good; thinks support can do a lot; feels very valued; knows a lot going in.
+- **Profile B, knowing a lot worked out:** the same as Profile B, but before writing, work out from their sheet, life and notebook what "a lot" means for someone like them in this situation: what would they know, or think they know, and what would they not think to have? This is what they know, not what they say.
+- **Mix C:** past interactions with TLC poor; experiences with other companies good; thinks support can do some; feels somewhat valued; knows a lot going in.
+- **Mix D:** past interactions with TLC good; experiences with other companies poor; thinks support can do a lot; feels not much valued; knows little going in.
+
+The experiences are not given. Each customer is handed only the category. Make the experience their own, from their life, work and notebook: what, in particular, someone like them would be calling about under that category, and what they would and would not have to hand because of who they are. Keep it to what they'd naturally know, with no exact quantities, dates or item names unless they'd naturally have them. If the category doesn't fit their usual life, they are out of their depth, and that is fine. For a given customer and category, keep the same experience under every profile, so only the baggage differs.
+
+The categories:
+- **Tracking:** about where something is.
+- **Access:** about who can get to something.
+
+
+Write, for each category:
+1. **Experience:** one or two plain sentences, from their side, saying what happened in their life to bring them to call. The same under all five conditions.
+
+Then for each of the five conditions:
+2. **How their baggage sits with them:** one plain sentence saying how this person, being who they are, carries it: what it came from in their life, and how it influences them. From their sheet and life, not from the condition alone. (For "Profile B, knowing a lot worked out", first add **What they know going in:** one or two plain sentences.)
+3. **Their response:** exactly what they say in reply to the agent's opening, "Thank you for contacting TLC, this is [Name]. How may I serve you?", in their voice, in double quotes, with the word count after it in square brackets, like "…" [24].
+
+Rules:
+- Ordinary modern spoken English that any English speaker would follow. No regional slang, invented idioms, stiff written phrasing or stage directions.
+- Nothing that makes a character look foolish or smaller. Nothing anyone wouldn't believe. No sneering. Nothing that contradicts their notebook.
+- Before saving, check each response three ways. Would this person say exactly this? Does this person believe they will be understood saying it? Heard once by the agent at speaking pace, can the agent follow it?
+
+
+Write the results to /home/user/TheRealm/logs/baggage-24-nov/multi/wren-valued-round1.md. Use exactly these headings: "## Tracking" and "## Access" for the categories, then "### Profile A", "### Profile B", "### Profile B, knowing a lot worked out", "### Mix C", "### Mix D" under each.
+
+When done, reply with only the file path.

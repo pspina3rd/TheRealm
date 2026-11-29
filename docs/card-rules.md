@@ -310,6 +310,22 @@ here goes into the record.
 
     Within that range, the rest of the customer's sheet moves them off the
     median.
+53. **[C·ok, 25 November: "I think so, fold it in"]** What a customer offers
+    in their response to the opening, before being asked (an order number,
+    their name, their account), comes from what they believe, not from how
+    much they share:
+    - what they believe the problem is about: the order, TLC, or something
+      else entirely;
+    - whose job they think it is to find it;
+    - whether they think it is already in the system, or easily found with
+      just a name, an account or an order date;
+    - whether they think one thing about them makes them unique.
+
+    **[P]** *"Everyone assumes they are unique. What they fail to realize is
+    that the uniqueness may be only one thing out of all the things that
+    make them up."* Any of these beliefs can be wrong, and finding out is
+    the player's work. Seen from the record, a customer sure they have given
+    enough can be the multiple-results outcome of rule 22.
 
 **Footnote to 49–51 (Claude, 24 November).** I wrote these as fixed
 positions and left out what `settled.md` §8 already holds for the sheet,

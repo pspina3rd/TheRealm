@@ -64,3 +64,6 @@ Three rounds, Wren alone, same prompt, with *hesitant* on her sheet
   four responses say *"I'm only one of the contacts on it, so I hope I'm
   allowed to ask"* or close to it. That is the position spoken aloud,
   which the prompt says it never is.
+
+**Phil, 25 November:** the sharing-counts test is dropped (*"Sharing counts
+drop it"*). What a customer offers up front is rule 53 instead.
