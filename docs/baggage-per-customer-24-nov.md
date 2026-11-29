@@ -67,3 +67,13 @@ Three rounds, Wren alone, same prompt, with *hesitant* on her sheet
 
 **Phil, 25 November:** the sharing-counts test is dropped (*"Sharing counts
 drop it"*). What a customer offers up front is rule 53 instead.
+
+## Wren with the tightened prompt — 25 November
+
+Phil: *"Use solution 2"*. The prompt now says that how valued a customer
+feels shows only in how they ask, never in a remark about their own
+standing or whether they are allowed to ask. Results, three rounds of Wren
+alone, in `logs/baggage-24-nov/multi/wren-valued-round*.md`:
+- **Remarks about her standing:** 0, down from 4.
+- **Apologies:** 3 of 30.
+- **Running herself down:** one line, removed and footnoted.
