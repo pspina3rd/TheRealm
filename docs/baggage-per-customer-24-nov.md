@@ -52,3 +52,15 @@ dug-up street (one of her four flagged lines).
 **Phil, 24 November:** *hesitant* replaces my *apologetic* in Wren's sheet.
 The note saying why is kept here, not on her sheet, so that writers reading
 her sheet are not steered by it.
+
+## Wren with *hesitant* — 25 November
+
+Three rounds, Wren alone, same prompt, with *hesitant* on her sheet
+(`logs/baggage-24-nov/multi/wren-hesitant-round*.md`):
+- **Apologies:** 10 of 30 responses, down from 20 of 30.
+- **Running herself down:** one line, removed and footnoted, down from
+  four.
+- **A new pattern, under feeling not much valued (Profile A and Mix D):**
+  four responses say *"I'm only one of the contacts on it, so I hope I'm
+  allowed to ask"* or close to it. That is the position spoken aloud,
+  which the prompt says it never is.
