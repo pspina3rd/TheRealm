@@ -77,3 +77,17 @@ alone, in `logs/baggage-24-nov/multi/wren-valued-round*.md`:
 - **Remarks about her standing:** 0, down from 4.
 - **Apologies:** 3 of 30.
 - **Running herself down:** one line, removed and footnoted.
+
+**Ten more rounds** (Phil: three is not enough to decide), 13 in all, 130
+responses:
+
+| Measure | Apologetic (3 rounds) | Hesitant (3 rounds) | Hesitant + tightened prompt (13 rounds) |
+|---|---|---|---|
+| Responses | 30 | 30 | 130 |
+| Remarks about her standing | — | 4 | 0 |
+| Apologies | 20 | 10 | 10 (8%) |
+| Running herself down | 4 | 1 | 2 (both removed) |
+
+The count of 0 for remarks about her standing comes from a search for the
+phrasings seen before, plus my read of every line flagged by it. One
+regional line (*"I'm after…"*) was also fixed.
