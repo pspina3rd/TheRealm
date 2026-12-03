@@ -1,6 +1,6 @@
 'use strict';
 
-const { RETAIN } = require('./answer');
+const { RETAIN, TAIL } = require('./answer');
 
 /**
  * What has been said, kept two ways, and the check a written line goes
@@ -11,6 +11,9 @@ const { RETAIN } = require('./answer');
  * words, so it is held at RETAIN.ownWords a turn. What it gives back is what
  * she believes she has said — the facts she believes she has given, and the
  * lines she believes she has spoken — each as a degree, never a yes or no.
+ * Her belief can be wrong both ways: she can forget she said something, and
+ * she can believe she said what she never did — a fact she has but has not
+ * given, or the agent's words taken as hers (Phil, 3 December).
  *
  * The writer's list is the phrases the generator has written lately, and who
  * they were written for. It is there to catch one writer drifting into its own
@@ -89,29 +92,106 @@ function phrases(text, keep = []) {
 }
 
 /**
+ * How she comes to believe she said what she did not, from her sheet. Every
+ * number is a guess (Claude's, 3 December): the three parts weigh equally,
+ * and her accuracy is read from TAIL spreads below her usual (all the way)
+ * to TAIL above (not at all).
+ */
+const MISREMEMBER = Object.freeze({ knows: 1 / 3, inSystem: 1 / 3, inaccuracy: 1 / 3 });
+
+const clamp = (n) => Math.max(0, Math.min(1, n));
+
+/**
+ * How far she leans towards believing she has said something she has not.
+ *
+ * A degree, never a switch (Phil, 3 December): nothing about her decides it
+ * outright. It grows with how much she knows going in, because what is
+ * plain to her she assumes she has said; with her belief that it is already
+ * in the system or easily found (card rule 53), because then it hardly needs
+ * saying; and with how low her accuracy has landed on this answer.
+ *
+ * @param {object} sheet
+ * @param {number} sheet.knows  what she knows going in, 0 to 1 (baggage, rule 48)
+ * @param {number} sheet.inSystem  how strongly she believes it is in the system
+ *   or found by name, account or order date, 0 to 1 (rule 53)
+ * @param {number} sheet.accuracy  her accuracy count this answer, in spreads
+ *   from her usual, as drawn in answer.js
+ * @returns {number} 0 to 1
+ */
+function leanToMisremember({ knows, inSystem, accuracy }) {
+  const inaccuracy = clamp(0.5 - accuracy / (2 * TAIL));
+  return clamp(MISREMEMBER.knows * clamp(knows) + MISREMEMBER.inSystem * clamp(inSystem)
+    + MISREMEMBER.inaccuracy * inaccuracy);
+}
+
+const entry = (fields) => Object.freeze({ line: null, facts: Object.freeze([]), degree: 1, rate: 'ownWords', ...fields });
+const add = (list, e) => Object.freeze({ said: Object.freeze([...list.said, e]) });
+
+/**
  * Her list with one more thing she has said.
  *
  * @param {{said: object[]}} list  her list so far
- * @param {{turn: number, line: string, facts?: string[]}} entry  the turn, the
+ * @param {{turn: number, line: string, facts?: string[]}} said  the turn, the
  *   words she spoke, and the ids of the facts the line gave
  * @returns {{said: object[]}} a new list; the old one is not changed
  */
 function say(list, { turn, line, facts = [] }) {
-  const entry = Object.freeze({ turn, line, facts: Object.freeze([...facts]) });
-  return Object.freeze({ said: Object.freeze([...list.said, entry]) });
+  return add(list, entry({ turn, line, facts: Object.freeze([...facts]) }));
 }
 
-/** How strongly she still holds something she said on `then`, at `now`. */
-const held = (then, now) => RETAIN.ownWords ** Math.max(0, now - then);
+/**
+ * Her list with a fact she believes she gave and never did.
+ *
+ * It comes up when the agent asks for the fact, or when she would otherwise
+ * give it; the caller decides that moment. Only a fact she has can be
+ * misremembered — a generator may not invent a fact, and nor may her memory —
+ * and one she really gave needs no false belief. From then on she holds it as
+ * she holds what she really said, starting at her lean and fading at
+ * RETAIN.ownWords (Phil, 3 December).
+ *
+ * @param {{said: object[]}} list
+ * @param {{turn: number, fact: string, has: string[], lean: number}} what
+ *   the turn, the fact, the facts she has, and her lean from `leanToMisremember`
+ * @returns {{said: object[]}} a new list, or the same one where nothing changes
+ */
+function misremember(list, { turn, fact, has, lean }) {
+  const gave = list.said.some((e) => e.source !== 'misremembered' && e.source !== 'agent' && e.facts.includes(fact));
+  if (!has.includes(fact) || gave || lean <= 0) return list;
+  return add(list, entry({ turn, facts: Object.freeze([fact]), degree: clamp(lean), source: 'misremembered' }));
+}
+
+/**
+ * Her list with something the agent said, which she may come to believe she
+ * said herself.
+ *
+ * Held at her lean and fading at RETAIN.dialogue, faster than her own words,
+ * because exactly what was said to her is what fades fastest (Phil, 3
+ * December). It gives no facts: it is the agent's words she half-owns, not
+ * something she told them.
+ *
+ * @param {{said: object[]}} list
+ * @param {{turn: number, line: string, lean: number}} heard
+ * @returns {{said: object[]}} a new list, or the same one where her lean is 0
+ */
+function hear(list, { turn, line, lean }) {
+  if (lean <= 0) return list;
+  return add(list, entry({ turn, line, degree: clamp(lean), rate: 'dialogue', source: 'agent' }));
+}
+
+/** How strongly she still holds an entry at `now`. */
+const held = (e, now) => e.degree * RETAIN[e.rate] ** Math.max(0, now - e.turn);
 
 /**
  * What she believes she has said, at a turn.
  *
- * Each fact she gave, and each line she spoke, with how strongly she believes
- * she said it: 1 on the turn she said it, fading at RETAIN.ownWords a turn
- * after. A fact given more than once is held at its most recent giving. This
- * is her belief, not the transcript: a fact she gave long ago may be one she
- * no longer knows she gave, and so says again — which is her, not a fault.
+ * Each fact she believes she gave, and each line she believes she spoke, with
+ * how strongly: what she really said starts at 1 and fades at
+ * RETAIN.ownWords a turn; what she misremembers starts at her lean; the
+ * agent's words she has taken as hers start at her lean and fade at
+ * RETAIN.dialogue. Each is held at its strongest. This is her belief, not the
+ * transcript: she may no longer know she gave something, and so say it again,
+ * or believe she gave what she never did, and so not — which is her, not a
+ * fault.
  *
  * @param {{said: object[]}} list
  * @param {number} turn  the turn being answered
@@ -120,11 +200,11 @@ const held = (then, now) => RETAIN.ownWords ** Math.max(0, now - then);
 function believes(list, turn) {
   const facts = new Map();
   for (const e of list.said) {
-    for (const id of e.facts) facts.set(id, Math.max(facts.get(id) || 0, held(e.turn, turn)));
+    for (const id of e.facts) facts.set(id, Math.max(facts.get(id) || 0, held(e, turn)));
   }
   return {
     facts: [...facts].map(([id, degree]) => ({ id, degree })),
-    lines: list.said.map((e) => ({ line: e.line, turn: e.turn, degree: held(e.turn, turn) })),
+    lines: list.said.filter((e) => e.line !== null).map((e) => ({ line: e.line, turn: e.turn, degree: held(e, turn) })),
   };
 }
 
@@ -200,4 +280,7 @@ function review(line, lists, { attempt = 0 } = {}) {
   return { verdict: attempt < REWRITES ? 'rewrite' : 'keep-and-log', avoid, hers };
 }
 
-module.exports = { PHRASE, REWRITES, WINDOW, CALLERS, EMPTY, UNWRITTEN, words, phrases, say, believes, write, repeats, review };
+module.exports = {
+  PHRASE, REWRITES, WINDOW, CALLERS, MISREMEMBER, EMPTY, UNWRITTEN,
+  words, phrases, leanToMisremember, say, misremember, hear, believes, write, repeats, review,
+};

@@ -2,12 +2,15 @@
 
 const test = require('node:test');
 const assert = require('node:assert');
-const { RETAIN } = require('./answer');
+const { RETAIN, TAIL } = require('./answer');
 const {
-  PHRASE, REWRITES, WINDOW, CALLERS, EMPTY, UNWRITTEN, words, phrases, say, believes, write, repeats, review,
+  PHRASE, REWRITES, WINDOW, CALLERS, MISREMEMBER, EMPTY, UNWRITTEN, words, phrases, leanToMisremember, say, misremember, hear, believes, write, repeats, review,
 } = require('./said');
 
 const near = (a, b) => Math.abs(a - b) < 1e-9;
+const SWEEP = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9];
+const rising = (list) => list.every((v, i) => i === 0 || v > list[i - 1]);
+const falling = (list) => list.every((v, i) => i === 0 || v < list[i - 1]);
 /** A writer's list with each line written for its caller, in order. */
 const written = (...pairs) => pairs.reduce((w, [line, caller]) => write(w, line, caller), UNWRITTEN);
 const ASK = 'I was wondering if you could help';
@@ -159,4 +162,67 @@ test('after one rewrite a failing line is kept and logged, not sent back for eve
   const lists = { writer: written([ASK, 'hob'], [ASK, 'ilse']), caller: 'wren', turn: 1 };
   assert.strictEqual(review('I was wondering if', lists, { attempt: 0 }).verdict, 'rewrite');
   assert.strictEqual(review('I was wondering if', lists, { attempt: 1 }).verdict, 'keep-and-log');
+});
+
+test('her lean to misremember rises with each of the three, and none decides it alone', () => {
+  const base = { knows: 0.5, inSystem: 0.5, accuracy: 0 };
+  const at = (field, v) => leanToMisremember({ ...base, [field]: v });
+  assert.ok(rising(SWEEP.map((v) => at('knows', v))));
+  assert.ok(rising(SWEEP.map((v) => at('inSystem', v))));
+  assert.ok(falling(SWEEP.map((v) => at('accuracy', v * 2 - 1))));
+  for (const field of Object.keys(base)) {
+    const top = { knows: 1, inSystem: 1, accuracy: -TAIL, [field]: field === 'accuracy' ? TAIL : 0 };
+    assert.ok(leanToMisremember(top) < 1 && leanToMisremember(top) > 0, field);
+  }
+});
+
+test('her lean stays between 0 and 1 at the edges, and the three parts weigh equally', () => {
+  assert.strictEqual(leanToMisremember({ knows: 0, inSystem: 0, accuracy: 10 }), 0);
+  assert.ok(near(leanToMisremember({ knows: 5, inSystem: 5, accuracy: -10 }), 1));
+  assert.ok(near(leanToMisremember({ knows: 0.5, inSystem: 0.5, accuracy: 0 }), 0.5));
+  assert.ok(near(MISREMEMBER.knows + MISREMEMBER.inSystem + MISREMEMBER.inaccuracy, 1));
+});
+
+test('she can believe she gave a fact she has and never gave, held at her lean', () => {
+  const list = misremember(EMPTY, { turn: 2, fact: 'order-date', has: ['order-date'], lean: 0.6 });
+  assert.strictEqual(EMPTY.said.length, 0);
+  const [fact] = believes(list, 2).facts;
+  assert.deepStrictEqual(fact, { id: 'order-date', degree: 0.6 });
+  assert.ok(near(believes(list, 4).facts[0].degree, 0.6 * RETAIN.ownWords ** 2));
+  assert.deepStrictEqual(believes(list, 2).lines, []);
+});
+
+test('she never misremembers giving a fact she does not have', () => {
+  const list = misremember(EMPTY, { turn: 2, fact: 'order-date', has: ['bag-number'], lean: 0.9 });
+  assert.strictEqual(list, EMPTY);
+});
+
+test('a fact she really gave is not misremembered on top', () => {
+  const gave = say(EMPTY, { turn: 1, line: 'It was the third.', facts: ['order-date'] });
+  assert.strictEqual(misremember(gave, { turn: 2, fact: 'order-date', has: ['order-date'], lean: 0.9 }), gave);
+});
+
+test('a lean of 0 changes nothing', () => {
+  assert.strictEqual(misremember(EMPTY, { turn: 1, fact: 'f', has: ['f'], lean: 0 }), EMPTY);
+  assert.strictEqual(hear(EMPTY, { turn: 1, line: 'shall I transfer it', lean: 0 }), EMPTY);
+});
+
+test('a misremembered fact she then really gives is held at the real giving', () => {
+  const list = say(misremember(EMPTY, { turn: 1, fact: 'f', has: ['f'], lean: 0.3 }), { turn: 3, line: 'x', facts: ['f'] });
+  assert.strictEqual(believes(list, 3).facts[0].degree, 1);
+});
+
+test('the agent\'s words taken as hers fade faster than her own, and give no facts', () => {
+  const said = say(EMPTY, { turn: 1, line: 'the pack went out on Monday' });
+  const heard = hear(EMPTY, { turn: 1, line: 'the pack went out on Monday', lean: 1 });
+  assert.ok(believes(heard, 3).lines[0].degree < believes(said, 3).lines[0].degree);
+  assert.ok(near(believes(heard, 3).lines[0].degree, RETAIN.dialogue ** 2));
+  assert.deepStrictEqual(believes(heard, 3).facts, []);
+});
+
+test('the agent\'s words she has taken as hers come back as her own repeat when she says them', () => {
+  const her = hear(EMPTY, { turn: 1, line: 'send it back to the depot', lean: 0.5 });
+  const out = review('I said send it back to the depot', { her, turn: 2 });
+  assert.strictEqual(out.verdict, 'speak');
+  assert.ok(out.hers.length > 0 && out.hers.every((h) => near(h.degree, 0.5 * RETAIN.dialogue)));
 });

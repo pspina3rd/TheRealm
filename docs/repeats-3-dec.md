@@ -72,3 +72,25 @@ number of the 280 lines that would be sent back:
   is part of the prompt wiring, which waits on item three.
 - **Can she believe she said something she never did:** yes. Not built yet:
   the inventions it needs were put to Phil first.
+
+## Her believing she said what she never did — built 3 December
+
+Phil approved the five proposals ("Ok."):
+
+1. Only a fact she has and has not given.
+2. A degree from what she knows going in, rule 53's belief that it is in the
+   system, and her accuracy count.
+3. It comes up when the fact is asked for or she would give it. The caller
+   decides that moment: wiring, held with item three.
+4. Held and faded like what she really said.
+5. The agent's words can become hers, fading at the dialogue rate.
+
+`leanToMisremember`, `misremember` and `hear` in `src/cards/said.js`, with tests.
+
+**Claude's guesses, as every number in `answer.js` is a guess:**
+
+- The three parts of the lean weigh equally (`MISREMEMBER`).
+- Accuracy counts fully at two spreads below her usual and not at all at two
+  above.
+- The agent's words taken as hers start at the same lean as a misremembered
+  fact.
