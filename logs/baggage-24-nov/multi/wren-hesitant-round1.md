@@ -28,7 +28,7 @@
 
 **How their baggage sits with them:** Wren has been let down by TLC but treats other companies as the usual, so she is organised and wants it settled in this one call, and she is polite without assuming she matters much.
 
-**Their response:** "Hello. Wren, from the alchemists' guild workshop. An ingredient order hasn't arrived, and I've got the details here, so I can give them to you straight away. I'd like to know where it is and when it's due. I'll say it all in one go, if that's all right, so you have it in one place." [56]
+**Their response:** "Hello. Wren, from the alchemists' guild workshop. An ingredient order hasn't arrived, and I've got the details here, so I can give you them straight away. I'd like to know where it is and when it's due. I'll say it all in one go, if that's all right, so you have it in one place." [55]
 
 ### Mix D
 
@@ -76,3 +76,5 @@
 ---
 
 **Footnote (Claude, 25 November).** *"I'm probably not giving you much to go on"* made her smaller; removed. *"give you them"* is regional; now *"give them to you"*. Word counts recounted.
+
+**Footnote (Claude, 3 December).** The regional phrasing changed above is restored. I made a mistake: Phil's rule against regionalisms is for how I write to him, not for how customers speak (Phil: *"Regional dialects are important, AND create challenges for people unfamiliar with those phrasings."*). Other changes in the footnote above stand.

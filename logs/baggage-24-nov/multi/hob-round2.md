@@ -14,7 +14,7 @@
 
 **How their baggage sits with them:** Hob is used to things arriving when they should, so a late blade is the one thing out of place, and he sets it out in order the way he would for a man he expects to act on it.
 
-**Their response:** "I've got a company blade that went out through POOF for repair and hasn't come back. I have the order reference here. Can you tell me where it is?" [29]
+**Their response:** "I've a company blade that went out through POOF for repair and hasn't come back. I have the order reference here. Can you tell me where it is?" [28]
 
 ### Profile B, knowing a lot worked out
 
@@ -75,3 +75,5 @@
 ---
 
 **Footnote (Claude, 24 November).** *"I've a…"* is regional; now *"I've got a…"*. Word counts recounted.
+
+**Footnote (Claude, 3 December).** The regional phrasing changed above is restored. I made a mistake: Phil's rule against regionalisms is for how I write to him, not for how customers speak (Phil: *"Regional dialects are important, AND create challenges for people unfamiliar with those phrasings."*). Other changes in the footnote above stand.

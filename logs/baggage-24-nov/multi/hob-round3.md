@@ -28,13 +28,13 @@
 
 **How their baggage sits with them:** Having once been told he was wrong when he wasn't, he comes with his facts in order, and good dealings with others make him precise rather than hostile.
 
-**Their response:** "I'm ringing for the company. A blade I sent out for repair is late coming back, and I've got the paper from when it went. Can you look it up?" [30]
+**Their response:** "I'm ringing for the company. A blade I sent out for repair is late coming back, and I've the paper from when it went. Can you look it up?" [29]
 
 ### Mix D
 
 **How their baggage sits with them:** Good past dealings with them make him trust the job will be done, but feeling overlooked keeps him to the one thing he wants, and not knowing how it works he does not guess what they will need.
 
-**Their response:** "I've got a blade that went out for repair and hasn't come back. Can you find it for me?" [19]
+**Their response:** "I've a blade that went out for repair and hasn't come back. Can you find it for me?" [18]
 
 ## Access
 
@@ -75,3 +75,5 @@
 ---
 
 **Footnote (Claude, 24 November).** *"I've the…"* and *"I've a…"* are regional; now *"I've got…"*. Word counts recounted.
+
+**Footnote (Claude, 3 December).** The regional phrasing changed above is restored. I made a mistake: Phil's rule against regionalisms is for how I write to him, not for how customers speak (Phil: *"Regional dialects are important, AND create challenges for people unfamiliar with those phrasings."*). Other changes in the footnote above stand.

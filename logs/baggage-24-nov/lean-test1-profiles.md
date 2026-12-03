@@ -40,12 +40,12 @@ Four customers, two categories, two baggage profiles: 16 responses. Each respons
 #### Profile A (poor with TLC, poor elsewhere, support can do little, not much valued, knows little)
 
 - **How their baggage sits with them:** Wren assumes people are doing their best, but she is already sorry to take up time, and so she checks first that she is asking the right person.
-- **Their response:** "Hi, this is Wren Ashby, from the alchemists' guild. Sorry, I'm not sure this is the right place for it. We have an ingredients order for the workshop that hasn't come, and I'm trying to work out where it's got to. Is that something you can help with, or does it go to someone else?" [55 words]
+- **Their response:** "Hi, this is Wren Ashby, from the alchemists' guild. Sorry, I'm not sure this is the right place for it. We've an ingredients order for the workshop that hasn't come, and I'm trying to work out where it's got to. Is that something you can help with, or does it go to someone else?" [54 words]
 
 #### Profile B (good with TLC, good elsewhere, support can do a lot, very valued, knows a lot)
 
 - **How their baggage sits with them:** Being kind herself and used to kindness back, she settles into explaining and offers more detail than she needs, as she would to a friendly face.
-- **Their response:** "Hi, it's Wren Ashby, from the alchemists' guild workshop. We have an ingredients order that should have been with us by now, and I'd like to see where it's got to. I have the order details here, so I can read them out whenever you're ready, and I can tell you what's in it as well." [56 words]
+- **Their response:** "Hi, it's Wren Ashby, from the alchemists' guild workshop. We've an ingredients order that should have been with us by now, and I'd like to see where it's got to. I've the order details here, so I can read them out whenever you're ready, and I can tell you what's in it as well." [54 words]
 
 ### Access
 
@@ -105,7 +105,7 @@ Four customers, two categories, two baggage profiles: 16 responses. Each respons
 #### Profile B (good with TLC, good elsewhere, support can do a lot, very valued, knows a lot)
 
 - **How their baggage sits with them:** She is practical and sure of what she has seen, and with help she trusts, she gives the facts and lets the agent do the rest.
-- **Their response:** "Sella Brandt, I lead a small party. We have a shield on order for Pell and it should be here by now. I have the order here. Can you tell me where it is?" [34 words]
+- **Their response:** "Sella Brandt, I lead a small party. We've a shield on order for Pell and it should be here by now. I have the order here. Can you tell me where it is?" [33 words]
 
 ### Access
 
@@ -124,3 +124,5 @@ Four customers, two categories, two baggage profiles: 16 responses. Each respons
 ---
 
 **Footnote (Claude, 24 November).** *"We've an…"*, *"I've the…"* and *"We've a…"* are regional, and are now *"We have…"* and *"I have…"*. Word counts recounted.
+
+**Footnote (Claude, 3 December).** The regional phrasing changed above is restored. I made a mistake: Phil's rule against regionalisms is for how I write to him, not for how customers speak (Phil: *"Regional dialects are important, AND create challenges for people unfamiliar with those phrasings."*). Other changes in the footnote above stand.

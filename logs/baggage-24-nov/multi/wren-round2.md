@@ -28,7 +28,7 @@
 
 **How their baggage sits with them:** A bad time with TLC once taught her to hand over everything at the start so no one has to ask her twice, and the good experience elsewhere tells her it can be done properly.
 
-**Their response:** "Hello. I place the ingredient orders for the alchemists' workshop, and one that should have come this week hasn't. I'll give you all of it at once, so you don't have to ask. It showed dispatched, I've got the order reference here, and I've checked the workshop and the guild hall. Can you tell me where it is now, please? Sorry, that was fast." [64]
+**Their response:** "Hello. I place the ingredient orders for the alchemists' workshop, and one that should have come this week hasn't. I'll give you it all at once, so you don't have to ask. It showed dispatched, I've got the order reference here, and I've checked the workshop and the guild hall. Can you tell me where it is now, please? Sorry, that was fast." [63]
 
 ### Mix D
 
@@ -75,3 +75,5 @@
 ---
 
 **Footnote (Claude, 24 November).** *"give you it"* is regional; now *"give you all of it"*. Word counts recounted.
+
+**Footnote (Claude, 3 December).** The regional phrasing changed above is restored. I made a mistake: Phil's rule against regionalisms is for how I write to him, not for how customers speak (Phil: *"Regional dialects are important, AND create challenges for people unfamiliar with those phrasings."*). Other changes in the footnote above stand.
