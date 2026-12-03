@@ -2068,6 +2068,40 @@ the prompt to check before it goes out.
 **[C]** So phase two is the last place verification can happen, rather than
 transcription.
 
+### Private notes, and slips on both sides — 2–3 December
+
+**[P]** The player keeps what a real agent keeps: the feeling, the
+impression, the gist, the remembrance. They can leave themselves clues —
+word choices and phrasings that remind them when the customer or case comes
+up again — and explain similar cases a particular way to make a specific
+point as others work that case.
+
+**[P]** Notes can be private. A note is never copied verbatim: the player
+chooses among three alternatives.
+
+**[P]** The three differ by emphasis — the same facts, each with a different
+point first — and the memory layer can slip something never said into one
+of them, undetectable on the screen.
+
+**[P]** Unique, verifiable facts are the exception: they go through slot
+options, where the memory layer can offer near-misses. **[C]** Such as
+another spelling (Sella, Sela), a similar name (Pell, Bell), swapped digits
+(4471, 4417), or the right number in the wrong slot.
+
+**[C]** A private note is a prior, like archetype, never an input to the
+roll: the cause is drawn per call, the customer's sheet moves, and
+assignment is luck of the draw. A player can keep notes on paper anyway, so
+the game has to survive perfect notes.
+
+**[P]** The customer can slip on a unique fact the same way — on a call, or
+from call to call — and the two sides' slips can compound.
+
+**[C]** One slip shows as a mismatch; two different slips leave the record
+as an imperfect third witness; two matching slips show nothing and surface
+later.
+
+**[OPEN]** Whether the private notebook carries from one run to the next.
+
 ### The async case and the team queue
 
 **[P]** A case is **a word problem** in the asynchronous interaction. The
