@@ -94,3 +94,26 @@ Phil approved the five proposals ("Ok."):
   above.
 - The agent's words taken as hers start at the same lean as a misremembered
   fact.
+
+## The three guesses, ruled — 3 December
+
+Phil asked why the guesses were global and binary. They were: one set of
+weights for every customer, flat ends on accuracy, and one fixed strength for
+every line the agent says. His rulings:
+
+- **1b: any one reason can push her.** Lean = 1 − (1 − knows)(1 − in
+  system)(1 − inaccuracy). No weights; the strongest reason counts most. The
+  obvious reading, where each part weighs itself, was rejected before it was
+  built: raising a weak part could lower her lean.
+- **2a ("I guess"): an S-shaped curve for accuracy.** It is 0.5 at her
+  usual. Accuracy already arrives in spreads of her own curve, which was 2c.
+  2b could not avoid flat ends.
+  **Claude's guess:** the curve's steepness, one spread per unit.
+- **3c ("I think so"): agent's words taken as hers.** The starting strength is
+  her lean × any of two reasons:
+  - how closely the words fit what she already believes
+  - how often the agent has said them
+
+  Both are passed in as degrees until the engine can measure them (item
+  three). "How soon after she speaks" is the dialogue fade itself, so it is
+  not counted twice.

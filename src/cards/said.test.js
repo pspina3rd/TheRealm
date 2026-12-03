@@ -2,9 +2,9 @@
 
 const test = require('node:test');
 const assert = require('node:assert');
-const { RETAIN, TAIL } = require('./answer');
+const { RETAIN } = require('./answer');
 const {
-  PHRASE, REWRITES, WINDOW, CALLERS, MISREMEMBER, EMPTY, UNWRITTEN, words, phrases, leanToMisremember, say, misremember, hear, believes, write, repeats, review,
+  PHRASE, REWRITES, WINDOW, CALLERS, EMPTY, UNWRITTEN, words, phrases, leanToMisremember, say, misremember, hear, believes, write, repeats, review,
 } = require('./said');
 
 const near = (a, b) => Math.abs(a - b) < 1e-9;
@@ -164,23 +164,36 @@ test('after one rewrite a failing line is kept and logged, not sent back for eve
   assert.strictEqual(review('I was wondering if', lists, { attempt: 1 }).verdict, 'keep-and-log');
 });
 
-test('her lean to misremember rises with each of the three, and none decides it alone', () => {
-  const base = { knows: 0.5, inSystem: 0.5, accuracy: 0 };
-  const at = (field, v) => leanToMisremember({ ...base, [field]: v });
-  assert.ok(rising(SWEEP.map((v) => at('knows', v))));
-  assert.ok(rising(SWEEP.map((v) => at('inSystem', v))));
-  assert.ok(falling(SWEEP.map((v) => at('accuracy', v * 2 - 1))));
-  for (const field of Object.keys(base)) {
-    const top = { knows: 1, inSystem: 1, accuracy: -TAIL, [field]: field === 'accuracy' ? TAIL : 0 };
-    assert.ok(leanToMisremember(top) < 1 && leanToMisremember(top) > 0, field);
+test('her lean to misremember rises with each of the three, wherever the others sit', () => {
+  for (const others of [0.1, 0.5, 0.9]) {
+    const at = (field, v) => leanToMisremember({ knows: others, inSystem: others, accuracy: 0, [field]: v });
+    assert.ok(rising(SWEEP.map((v) => at('knows', v))), `knows, others at ${others}`);
+    assert.ok(rising(SWEEP.map((v) => at('inSystem', v))), `inSystem, others at ${others}`);
+    assert.ok(falling(SWEEP.map((v) => at('accuracy', v * 6 - 3))), `accuracy, others at ${others}`);
   }
 });
 
-test('her lean stays between 0 and 1 at the edges, and the three parts weigh equally', () => {
-  assert.strictEqual(leanToMisremember({ knows: 0, inSystem: 0, accuracy: 10 }), 0);
-  assert.ok(near(leanToMisremember({ knows: 5, inSystem: 5, accuracy: -10 }), 1));
-  assert.ok(near(leanToMisremember({ knows: 0.5, inSystem: 0.5, accuracy: 0 }), 0.5));
-  assert.ok(near(MISREMEMBER.knows + MISREMEMBER.inSystem + MISREMEMBER.inaccuracy, 1));
+test('raising a weak reason never lowers her lean, as a self-weighted average would', () => {
+  const weak = leanToMisremember({ knows: 0.9, inSystem: 0.9, accuracy: 3 });
+  const less = leanToMisremember({ knows: 0.9, inSystem: 0.9, accuracy: 2.5 });
+  assert.ok(less > weak);
+});
+
+test('the strongest reason counts most, and her lean never passes 1', () => {
+  const strong = leanToMisremember({ knows: 0.9, inSystem: 0, accuracy: 10 });
+  assert.ok(strong >= 0.9 && strong < 1);
+  assert.ok(leanToMisremember({ knows: 1, inSystem: 1, accuracy: -50 }) <= 1);
+  assert.ok(near(leanToMisremember({ knows: 0, inSystem: 0, accuracy: 0 }), 0.5));
+});
+
+test('accuracy never stops moving her lean, even far out on her curve', () => {
+  const far = [-8, -5, -3, 3, 5, 8].map((z) => leanToMisremember({ knows: 0, inSystem: 0, accuracy: z }));
+  assert.ok(falling(far));
+});
+
+test('out-of-range sheet values are held between 0 and 1', () => {
+  assert.ok(near(leanToMisremember({ knows: 5, inSystem: -5, accuracy: 0 }), 1));
+  assert.ok(near(leanToMisremember({ knows: -5, inSystem: -5, accuracy: 0 }), 0.5));
 });
 
 test('she can believe she gave a fact she has and never gave, held at her lean', () => {
@@ -204,7 +217,8 @@ test('a fact she really gave is not misremembered on top', () => {
 
 test('a lean of 0 changes nothing', () => {
   assert.strictEqual(misremember(EMPTY, { turn: 1, fact: 'f', has: ['f'], lean: 0 }), EMPTY);
-  assert.strictEqual(hear(EMPTY, { turn: 1, line: 'shall I transfer it', lean: 0 }), EMPTY);
+  assert.strictEqual(hear(EMPTY, { turn: 1, line: 'shall I transfer it', lean: 0, fits: 1, often: 1 }), EMPTY);
+  assert.strictEqual(hear(EMPTY, { turn: 1, line: 'shall I transfer it', lean: 1, fits: 0, often: 0 }), EMPTY);
 });
 
 test('a misremembered fact she then really gives is held at the real giving', () => {
@@ -214,15 +228,27 @@ test('a misremembered fact she then really gives is held at the real giving', ()
 
 test('the agent\'s words taken as hers fade faster than her own, and give no facts', () => {
   const said = say(EMPTY, { turn: 1, line: 'the pack went out on Monday' });
-  const heard = hear(EMPTY, { turn: 1, line: 'the pack went out on Monday', lean: 1 });
+  const heard = hear(EMPTY, { turn: 1, line: 'the pack went out on Monday', lean: 1, fits: 1, often: 0 });
   assert.ok(believes(heard, 3).lines[0].degree < believes(said, 3).lines[0].degree);
   assert.ok(near(believes(heard, 3).lines[0].degree, RETAIN.dialogue ** 2));
   assert.deepStrictEqual(believes(heard, 3).facts, []);
 });
 
 test('the agent\'s words she has taken as hers come back as her own repeat when she says them', () => {
-  const her = hear(EMPTY, { turn: 1, line: 'send it back to the depot', lean: 0.5 });
+  const her = hear(EMPTY, { turn: 1, line: 'send it back to the depot', lean: 0.5, fits: 1, often: 0 });
   const out = review('I said send it back to the depot', { her, turn: 2 });
   assert.strictEqual(out.verdict, 'speak');
   assert.ok(out.hers.length > 0 && out.hers.every((h) => near(h.degree, 0.5 * RETAIN.dialogue)));
+});
+
+test('how strongly she takes the agent\'s words on is her lean times either reason, the stronger counting most', () => {
+  const taken = (fits, often, lean = 0.8) => {
+    const list = hear(EMPTY, { turn: 1, line: 'shall I transfer it', lean, fits, often });
+    return list === EMPTY ? 0 : believes(list, 1).lines[0].degree;
+  };
+  assert.ok(near(taken(0.5, 0), 0.4));
+  assert.ok(near(taken(0.5, 0.5), 0.8 * 0.75));
+  assert.ok(rising(SWEEP.map((v) => taken(v, 0.3))));
+  assert.ok(rising(SWEEP.map((v) => taken(0.3, v))));
+  assert.ok(rising(SWEEP.map((v) => taken(0.5, 0.5, v))));
 });

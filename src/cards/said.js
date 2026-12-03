@@ -1,6 +1,6 @@
 'use strict';
 
-const { RETAIN, TAIL } = require('./answer');
+const { RETAIN } = require('./answer');
 
 /**
  * What has been said, kept two ways, and the check a written line goes
@@ -91,24 +91,36 @@ function phrases(text, keep = []) {
   return [...out];
 }
 
-/**
- * How she comes to believe she said what she did not, from her sheet. Every
- * number is a guess (Claude's, 3 December): the three parts weigh equally,
- * and her accuracy is read from TAIL spreads below her usual (all the way)
- * to TAIL above (not at all).
- */
-const MISREMEMBER = Object.freeze({ knows: 1 / 3, inSystem: 1 / 3, inaccuracy: 1 / 3 });
-
 const clamp = (n) => Math.max(0, Math.min(1, n));
+
+/**
+ * Degrees combined so that any one of them can push her: each is a separate
+ * reason, a rise in any raises the result, and the strongest counts most.
+ * No weights: how much each counts comes from how strong it is on her sheet
+ * (Phil, 3 December, 1b).
+ *
+ * @param {number[]} degrees  each 0 to 1
+ * @returns {number} 0 to 1
+ */
+const anyOf = (degrees) => 1 - degrees.reduce((left, d) => left * (1 - clamp(d)), 1);
+
+/**
+ * How far below her usual her accuracy landed, as a degree that never stops
+ * moving: an S-shaped curve, 0.5 at her usual, rising as accuracy falls
+ * (Phil, 3 December, 2a). Accuracy arrives in spreads of her own curve, so a
+ * customer who usually varies widely is already moved less by a big swing.
+ * The curve's steepness, one spread per unit, is Claude's guess.
+ */
+const inaccuracyOf = (accuracy) => 1 / (1 + Math.exp(accuracy));
 
 /**
  * How far she leans towards believing she has said something she has not.
  *
- * A degree, never a switch (Phil, 3 December): nothing about her decides it
- * outright. It grows with how much she knows going in, because what is
- * plain to her she assumes she has said; with her belief that it is already
- * in the system or easily found (card rule 53), because then it hardly needs
- * saying; and with how low her accuracy has landed on this answer.
+ * A degree, never a switch: any of three reasons can push her, and the
+ * strongest counts most — what she knows going in, because what is plain to
+ * her she assumes she has said; her belief that it is already in the system
+ * or easily found (card rule 53), because then it hardly needs saying; and
+ * how far below her usual her accuracy has landed on this answer.
  *
  * @param {object} sheet
  * @param {number} sheet.knows  what she knows going in, 0 to 1 (baggage, rule 48)
@@ -119,9 +131,7 @@ const clamp = (n) => Math.max(0, Math.min(1, n));
  * @returns {number} 0 to 1
  */
 function leanToMisremember({ knows, inSystem, accuracy }) {
-  const inaccuracy = clamp(0.5 - accuracy / (2 * TAIL));
-  return clamp(MISREMEMBER.knows * clamp(knows) + MISREMEMBER.inSystem * clamp(inSystem)
-    + MISREMEMBER.inaccuracy * inaccuracy);
+  return anyOf([knows, inSystem, inaccuracyOf(accuracy)]);
 }
 
 const entry = (fields) => Object.freeze({ line: null, facts: Object.freeze([]), degree: 1, rate: 'ownWords', ...fields });
@@ -164,18 +174,24 @@ function misremember(list, { turn, fact, has, lean }) {
  * Her list with something the agent said, which she may come to believe she
  * said herself.
  *
- * Held at her lean and fading at RETAIN.dialogue, faster than her own words,
- * because exactly what was said to her is what fades fastest (Phil, 3
- * December). It gives no facts: it is the agent's words she half-owns, not
- * something she told them.
+ * How strongly she takes them on is her lean times any of two reasons, the
+ * stronger counting most (Phil, 3 December, 3c): how closely the words fit
+ * what she already believes, and how often the agent has said them. Both
+ * come from the call, and item three is held, so the caller gives them as
+ * degrees. The third reason, how soon after she speaks, is the fade itself:
+ * the entry fades at RETAIN.dialogue a turn, faster than her own words,
+ * because exactly what was said to her is what fades fastest. It gives no
+ * facts: it is the agent's words she half-owns, not something she told them.
  *
  * @param {{said: object[]}} list
- * @param {{turn: number, line: string, lean: number}} heard
- * @returns {{said: object[]}} a new list, or the same one where her lean is 0
+ * @param {{turn: number, line: string, lean: number, fits: number, often: number}} heard
+ *   `fits` and `often` each 0 to 1
+ * @returns {{said: object[]}} a new list, or the same one where nothing is taken on
  */
-function hear(list, { turn, line, lean }) {
-  if (lean <= 0) return list;
-  return add(list, entry({ turn, line, degree: clamp(lean), rate: 'dialogue', source: 'agent' }));
+function hear(list, { turn, line, lean, fits, often }) {
+  const degree = clamp(lean) * anyOf([fits, often]);
+  if (degree <= 0) return list;
+  return add(list, entry({ turn, line, degree, rate: 'dialogue', source: 'agent' }));
 }
 
 /** How strongly she still holds an entry at `now`. */
@@ -281,6 +297,6 @@ function review(line, lists, { attempt = 0 } = {}) {
 }
 
 module.exports = {
-  PHRASE, REWRITES, WINDOW, CALLERS, MISREMEMBER, EMPTY, UNWRITTEN,
+  PHRASE, REWRITES, WINDOW, CALLERS, EMPTY, UNWRITTEN,
   words, phrases, leanToMisremember, say, misremember, hear, believes, write, repeats, review,
 };
