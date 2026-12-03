@@ -12,7 +12,7 @@
 
 **How their baggage sits with them:** Having been looked after well, she expects this to be easy, so her hesitation is only her usual habit of double-checking aloud, and she offers what she has handy.
 
-**Their response:** "Hello, it's Wren, from the alchemists' guild workshop. I'm calling about an ingredient order I placed, which hasn't come yet. It's on the guild's account, under my name as one of the contacts, and I've got the order number here. It's probably just on its way, but I thought I'd check where it's got to, to be sure." [58]
+**Their response:** "Hello, it's Wren, from the alchemists' guild workshop. I'm after an ingredient order I placed, which hasn't come yet. It's on the guild's account, under my name as one of the contacts, and I've got the order number here. It's probably just on its way, but I thought I'd check where it's got to, to be sure." [57]
 
 ### Profile B, knowing a lot worked out
 
@@ -73,3 +73,5 @@
 ---
 
 **Footnote (Claude, 25 November).** *"I'm after…"* is regional; now *"I'm calling about…"*. Word counts recounted.
+
+**Footnote (Claude, 3 December).** The regional phrasing changed above is restored. I made a mistake: Phil's rule against regionalisms is for how I write to him, not for how customers speak (Phil: *"Regional dialects are important, AND create challenges for people unfamiliar with those phrasings."*). Other changes in the footnote above stand.

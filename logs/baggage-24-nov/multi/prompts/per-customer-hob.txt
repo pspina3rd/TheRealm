@@ -39,7 +39,7 @@ Then for each of the five conditions:
 3. **Their response:** exactly what they say in reply to the agent's opening, "Thank you for contacting TLC, this is [Name]. How may I serve you?", in their voice, in double quotes, with the word count after it in square brackets, like "…" [24].
 
 Rules:
-- Ordinary modern spoken English that any English speaker would follow. No regional slang, invented idioms, stiff written phrasing or stage directions.
+- Spoken English, in their own voice. No invented idioms, stiff written phrasing or stage directions. (Changed 3 December: regional phrasing is allowed; Phil: dialect is part of who someone is.)
 - Nothing that makes a character look foolish or smaller. Nothing anyone wouldn't believe. No sneering. Nothing that contradicts their notebook.
 - Before saving, check each response three ways. Would this person say exactly this? Does this person believe they will be understood saying it? Heard once by the agent at speaking pace, can the agent follow it?
 

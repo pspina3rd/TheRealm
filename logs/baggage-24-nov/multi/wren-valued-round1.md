@@ -50,7 +50,7 @@
 
 **How their baggage sits with them:** Wren has always been looked after, so she describes the whole situation openly and asks for help as if it is simply the next step.
 
-"Hi, it's Wren, from the alchemists' guild workshop. We have a new journeyman starting and she'll need to place orders, so I'm trying to find out who on the guild's account can get into the ordering side, and who can add her. I'm one of the contacts, but I don't think I'm the one who can do it. Could you help with that?" [63]
+"Hi, it's Wren, from the alchemists' guild workshop. We've a new journeyman starting and she'll need to place orders, so I'm trying to find out who on the guild's account can get into the ordering side, and who can add her. I'm one of the contacts, but I don't think I'm the one who can do it. Could you help with that?" [62]
 
 ### Profile B, knowing a lot worked out
 
@@ -75,3 +75,5 @@
 ---
 
 **Footnote (Claude, 25 November).** *"We've a new journeyman"* is regional; now *"We have…"*. Word counts recounted.
+
+**Footnote (Claude, 3 December).** The regional phrasing changed above is restored. I made a mistake: Phil's rule against regionalisms is for how I write to him, not for how customers speak (Phil: *"Regional dialects are important, AND create challenges for people unfamiliar with those phrasings."*). Other changes in the footnote above stand.
