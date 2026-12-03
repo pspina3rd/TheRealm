@@ -1,0 +1,59 @@
+# Repeats: her list, the writer's list, and the check — 3 December
+
+Working notes, not the record. Built on Phil's choice of 1 and 2 (3 December)
+and his rulings on items 1–6.
+
+## What was built
+
+- `src/cards/said.js`. Not wired into `prompt.js`, because item three is held (item 1).
+  - **Her list** (`say`, `believes`): what she has said in this call, and the
+    facts she believes she has given (Phil, item 3). Each comes back as a
+    degree that fades at `RETAIN.ownWords` a turn. The fixed kinds of sentence
+    I proposed were dropped: Phil said they were too finite and would cause
+    repetition themselves.
+  - **The writer's list** (`write`): every phrase written, with who it was
+    written for. It never fades (item 2).
+  - **The check** (`repeats`, `review`): four words in a row (item 4).
+    - Kept phrases break a run.
+    - A writer repeat always sends the line back.
+    - Her own repeat goes to her sheet to be excused (item 5).
+    - One rewrite, then the line is kept and logged (item 6).
+- `src/cards/said.test.js`: 22 tests.
+- `scripts/repeatCheck.js`: runs the writer's list over the 280 lines from the
+  24 November baggage runs, in the order they were written.
+
+**Claude's, beyond the six rulings:**
+
+- The writer's list counts a phrase only when it was written for *another*
+  caller. A caller saying her own words again is her list's job. Without
+  this, the writer's list would send back every repeat that her sheet excuses.
+- A sentence end breaks a run, the same as a kept phrase.
+
+## Measurements
+
+The writer's list as ruled would send back **215 of 280 lines** (77%). Most
+of what it catches is ordinary speech, not one writer's habits:
+
+| Times | Phrase |
+|---|---|
+| 29 | could you tell me |
+| 23 | can you tell me |
+| 23 | where it's got to |
+| 18 | you need from me |
+| 18 | i'm not sure what |
+| 15 | i have the order |
+| 14 | to be able to |
+| 12 | i don't know if |
+
+These lines are not a fair sample of a live game. They come from tests in
+which every caller faced the same two situations, round after round, so they
+overstate the problem. They do not remove it.
+
+The same lines counted under the alternatives put to Phil. Each cell is the
+number of the 280 lines that would be sent back:
+
+| A phrase counts once it has been written for | Over everything | Over the last 40 lines | Over the last 20 lines |
+|---|---|---|---|
+| 1 other caller | 215 | 82 | 57 |
+| 2 other callers | 137 | 29 | 13 |
+| 3 other callers | 64 | 8 | 0 |
