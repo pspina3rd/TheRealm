@@ -4,7 +4,7 @@
  * Runs the writer's list from src/cards/said.js over the customers' lines in
  * the 24 November baggage runs, in the order they were written, and counts
  * how many lines it would have sent back: lines with a run of four words
- * already written for another caller.
+ * written for at least two other callers within the last forty lines.
  *
  * Each caller's kept phrases are only their own name here; the sheets do not
  * yet list their words for things or their dialect habits.

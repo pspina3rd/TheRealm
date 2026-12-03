@@ -4,12 +4,13 @@ const test = require('node:test');
 const assert = require('node:assert');
 const { RETAIN } = require('./answer');
 const {
-  PHRASE, REWRITES, EMPTY, UNWRITTEN, words, phrases, say, believes, write, repeats, review,
+  PHRASE, REWRITES, WINDOW, CALLERS, EMPTY, UNWRITTEN, words, phrases, say, believes, write, repeats, review,
 } = require('./said');
 
 const near = (a, b) => Math.abs(a - b) < 1e-9;
-const never = () => false;
-const always = () => true;
+/** A writer's list with each line written for its caller, in order. */
+const written = (...pairs) => pairs.reduce((w, [line, caller]) => write(w, line, caller), UNWRITTEN);
+const ASK = 'I was wondering if you could help';
 
 test('a repeat is four words in a row', () => {
   assert.strictEqual(PHRASE, 4);
@@ -77,24 +78,46 @@ test('a turn before the line was said does not raise her belief above 1', () => 
   assert.strictEqual(believes(list, 1).facts[0].degree, 1);
 });
 
-test('the writer\'s list records who each phrase was written for, and leaves the old list alone', () => {
-  const one = write(UNWRITTEN, 'I sent it out', 'hob');
-  const two = write(one, 'I sent it out again', 'wren');
-  assert.deepStrictEqual(UNWRITTEN.phrases, {});
-  assert.deepStrictEqual(one.phrases['i sent it out'], ['hob']);
-  assert.deepStrictEqual(two.phrases['i sent it out'], ['hob', 'wren']);
-  assert.deepStrictEqual(write(two, 'I sent it out', 'hob').phrases['i sent it out'], ['hob', 'wren']);
+test('the writer\'s list keeps only the last WINDOW lines, and leaves the old list alone', () => {
+  assert.strictEqual(WINDOW, 40);
+  const one = write(UNWRITTEN, ASK, 'hob');
+  assert.strictEqual(UNWRITTEN.lines.length, 0);
+  assert.strictEqual(one.lines.length, 1);
+  let w = one;
+  for (let i = 0; i < WINDOW + 5; i += 1) w = write(w, `line ${i}`, 'ilse');
+  assert.strictEqual(w.lines.length, WINDOW);
+  assert.strictEqual(w.lines[0].caller, 'ilse');
 });
 
-test('the writer\'s list catches a phrase written for another caller, at full degree however old', () => {
-  const writer = write(UNWRITTEN, 'I was wondering if you could help', 'hob');
-  const found = repeats('Hi, I was wondering if it came', { writer, caller: 'wren', turn: 40 });
-  assert.deepStrictEqual(found, [{ phrase: 'i was wondering if', from: 'writer', degree: 1 }]);
+test('a phrase from one other caller does not count: that is ordinary speech, not drift', () => {
+  assert.strictEqual(CALLERS, 2);
+  assert.deepStrictEqual(repeats('I was wondering if it came', { writer: written([ASK, 'hob']), caller: 'wren', turn: 1 }), []);
 });
 
-test('the writer\'s list does not catch a caller\'s own phrase: that is her list\'s business', () => {
-  const writer = write(UNWRITTEN, 'I was wondering if you could help', 'hob');
-  assert.deepStrictEqual(repeats('I was wondering if it came', { writer, caller: 'hob', turn: 2 }), []);
+test('a phrase from one other caller written twice still counts as one caller', () => {
+  const writer = written([ASK, 'hob'], [ASK, 'hob']);
+  assert.deepStrictEqual(repeats('I was wondering if it came', { writer, caller: 'wren', turn: 1 }), []);
+});
+
+test('a phrase from two other callers counts, with how many', () => {
+  const writer = written([ASK, 'hob'], [ASK, 'ilse']);
+  assert.deepStrictEqual(repeats('I was wondering if it came', { writer, caller: 'wren', turn: 1 }),
+    [{ phrase: 'i was wondering if', from: 'writer', callers: 2 }]);
+});
+
+test('the caller\'s own earlier use is not counted among the other callers', () => {
+  const writer = written([ASK, 'hob'], [ASK, 'wren']);
+  assert.deepStrictEqual(repeats('I was wondering if it came', { writer, caller: 'wren', turn: 1 }), []);
+});
+
+test('a phrase older than the window no longer counts', () => {
+  let writer = written([ASK, 'hob'], [ASK, 'ilse']);
+  for (let i = 0; i < WINDOW - 1; i += 1) writer = write(writer, `filler ${i}`, 'sella');
+  assert.strictEqual(repeats('I was wondering if', { writer, caller: 'wren', turn: 1 }).length, 0);
+  // One filler line fewer and both callers are still inside the window.
+  let near40 = written([ASK, 'hob'], [ASK, 'ilse']);
+  for (let i = 0; i < WINDOW - 2; i += 1) near40 = write(near40, `filler ${i}`, 'sella');
+  assert.strictEqual(repeats('I was wondering if', { writer: near40, caller: 'wren', turn: 1 }).length, 1);
 });
 
 test('her list catches her own earlier words, with how strongly she believes she said them', () => {
@@ -111,37 +134,29 @@ test('her repeat takes the strongest of the earlier lines it matches', () => {
 });
 
 test('review speaks a line with no repeats', () => {
-  assert.deepStrictEqual(review('Where is it now?', { turn: 1 }, { excused: never }), { verdict: 'speak', repeats: [], avoid: [] });
+  assert.deepStrictEqual(review('Where is it now?', { turn: 1 }), { verdict: 'speak', avoid: [], hers: [] });
 });
 
-test('review sends a writer repeat back even when her sheet would excuse her own repeats', () => {
-  const writer = write(UNWRITTEN, 'I was wondering if you could help', 'hob');
-  const out = review('I was wondering if it came', { writer, caller: 'wren', turn: 1 }, { excused: always });
+test('review never sends back her own repeat: it is spoken, and marked with her belief', () => {
+  const her = say(EMPTY, { turn: 1, line: 'the pack went out on Monday' });
+  const out = review('the pack went out on Monday', { her, turn: 2 });
+  assert.strictEqual(out.verdict, 'speak');
+  assert.deepStrictEqual(out.hers.map((h) => h.phrase), ['the pack went out', 'pack went out on', 'went out on monday']);
+  assert.ok(out.hers.every((h) => near(h.degree, RETAIN.ownWords)));
+});
+
+test('review sends a writer repeat back, and still reports her own repeats in the same line', () => {
+  const her = say(EMPTY, { turn: 1, line: 'I was wondering if' });
+  const writer = written([ASK, 'hob'], [ASK, 'ilse']);
+  const out = review('I was wondering if', { her, writer, caller: 'wren', turn: 2 });
   assert.strictEqual(out.verdict, 'rewrite');
   assert.deepStrictEqual(out.avoid, ['i was wondering if']);
-});
-
-test('review lets her sheet excuse a repeat of her own words, and passes the degree to it', () => {
-  const her = say(EMPTY, { turn: 1, line: 'the pack went out on Monday' });
-  const seen = [];
-  const excused = (r) => { seen.push(r.degree); return r.degree < 0.5; };
-  assert.strictEqual(review('the pack went out on Monday', { her, turn: 2 }, { excused }).verdict, 'rewrite');
-  assert.strictEqual(review('the pack went out on Monday', { her, turn: 9 }, { excused }).verdict, 'speak');
-  assert.ok(seen.every((d) => d > 0 && d <= 1));
+  assert.strictEqual(out.hers.length, 1);
 });
 
 test('after one rewrite a failing line is kept and logged, not sent back for ever', () => {
   assert.strictEqual(REWRITES, 1);
-  const writer = write(UNWRITTEN, 'I was wondering if you could help', 'hob');
-  const lists = { writer, caller: 'wren', turn: 1 };
-  assert.strictEqual(review('I was wondering if', lists, { excused: never, attempt: 0 }).verdict, 'rewrite');
-  assert.strictEqual(review('I was wondering if', lists, { excused: never, attempt: 1 }).verdict, 'keep-and-log');
-});
-
-test('a phrase caught by both lists is named to the writer once', () => {
-  const her = say(EMPTY, { turn: 1, line: 'I was wondering if' });
-  const writer = write(UNWRITTEN, 'I was wondering if', 'hob');
-  const out = review('I was wondering if', { her, writer, caller: 'wren', turn: 2 }, { excused: never });
-  assert.strictEqual(out.repeats.length, 2);
-  assert.deepStrictEqual(out.avoid, ['i was wondering if']);
+  const lists = { writer: written([ASK, 'hob'], [ASK, 'ilse']), caller: 'wren', turn: 1 };
+  assert.strictEqual(review('I was wondering if', lists, { attempt: 0 }).verdict, 'rewrite');
+  assert.strictEqual(review('I was wondering if', lists, { attempt: 1 }).verdict, 'keep-and-log');
 });

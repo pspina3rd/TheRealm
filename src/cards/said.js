@@ -12,17 +12,25 @@ const { RETAIN } = require('./answer');
  * she believes she has said — the facts she believes she has given, and the
  * lines she believes she has spoken — each as a degree, never a yes or no.
  *
- * The writer's list is every phrase the generator has written, across every
- * caller. It never fades, because it is nobody's memory: it is there to catch
- * one writer drifting into its own phrasing across customers, which the
- * baggage tests of 24 November found.
+ * The writer's list is the phrases the generator has written lately, and who
+ * they were written for. It is there to catch one writer drifting into its own
+ * phrasing across customers, which the baggage tests of 24 November found. A
+ * phrase counts against a line only when it was written for at least
+ * CALLERS other callers within the last WINDOW lines: kept for ever and
+ * counted from one caller, it sent back 215 of the 280 baggage-test lines,
+ * mostly ordinary speech (docs/repeats-3-dec.md). Phil, 3 December.
+ *
+ * Her own repeats are never sent back. They go to the generator marked as
+ * repeats, with how strongly she believes she said them, so that her belief
+ * shapes how she says it again. Phil, 3 December.
  *
  * A repeat is a run of PHRASE or more words shared with an earlier line.
  * Kept phrases never count: names, the facts of the case, her own word for
  * things, her dialect habits. They are cut out before matching, so no run can
  * cross one. Phil, 3 December, items 1–6.
  *
- * Nothing here is wired into prompt.js: item three is held.
+ * Nothing here is wired into prompt.js: item three is held. How a repeat is
+ * put to the generator is part of that wiring and is not written here.
  */
 
 /** Words in a row that make a repeat. Phil, 3 December, item 4. */
@@ -34,8 +42,14 @@ const REWRITES = 1;
 /** Her list at the start of a call. */
 const EMPTY = Object.freeze({ said: Object.freeze([]) });
 
+/** How many recent lines the writer's list holds. Phil, 3 December. */
+const WINDOW = 40;
+
+/** Other callers a phrase must have been written for to count. Phil, 3 December. */
+const CALLERS = 2;
+
 /** The writer's list before anything is written. */
-const UNWRITTEN = Object.freeze({ phrases: Object.freeze({}) });
+const UNWRITTEN = Object.freeze({ lines: Object.freeze([]) });
 
 /**
  * A line's words, lowercased, with each kept phrase replaced by a break.
@@ -117,80 +131,73 @@ function believes(list, turn) {
 /**
  * The writer's list with one more line written into it, for one caller.
  *
- * Each phrase is kept with the callers it was written for, because what the
- * list catches is the writer's phrasing turning up in another person's mouth.
- * A caller saying her own words again is her list's business, not this one.
+ * Only the last WINDOW lines are kept; older ones have no say.
  *
- * @param {{phrases: Object<string, string[]>}} list
+ * @param {{lines: object[]}} list
  * @param {string} line
  * @param {string} caller  whose line it is
  * @param {string[]} [keep]  that caller's kept phrases
- * @returns {{phrases: Object<string, string[]>}} a new list
+ * @returns {{lines: {caller: string, phrases: string[]}[]}} a new list
  */
 function write(list, line, caller, keep = []) {
-  const next = { ...list.phrases };
-  for (const p of phrases(line, keep)) {
-    const by = next[p] || [];
-    if (!by.includes(caller)) next[p] = Object.freeze([...by, caller]);
-  }
-  return Object.freeze({ phrases: Object.freeze(next) });
+  const entry = Object.freeze({ caller, phrases: Object.freeze(phrases(line, keep)) });
+  return Object.freeze({ lines: Object.freeze([...list.lines, entry].slice(-WINDOW)) });
 }
+
+/** The other callers a phrase was written for, in the writer's list. */
+const othersWith = (writer, phrase, caller) =>
+  new Set(writer.lines.filter((l) => l.caller !== caller && l.phrases.includes(phrase)).map((l) => l.caller));
 
 /**
  * The repeats in a written line, before it is spoken.
  *
- * Against her list, each repeat carries how strongly she believes she said
- * the earlier line; whether that, or her sheet, excuses it is not decided
- * here (see `review`). Against the writer's list a repeat is a phrase already
- * written for another caller, and carries degree 1: nothing fades there.
+ * From her list, each repeat carries how strongly she believes she said the
+ * earlier line. From the writer's list, a repeat is a phrase written for at
+ * least CALLERS other callers in the last WINDOW lines, and carries how many.
  *
  * @param {string} line  the line the generator wrote
  * @param {object} lists
  * @param {{said: object[]}} [lists.her]
- * @param {{phrases: Object<string, string[]>}} [lists.writer]
+ * @param {{lines: object[]}} [lists.writer]
  * @param {string} [lists.caller]  whose line it is
  * @param {number} lists.turn
  * @param {string[]} [lists.keep]
- * @returns {{phrase: string, from: 'her'|'writer', degree: number}[]}
+ * @returns {{phrase: string, from: 'her'|'writer', degree?: number, callers?: number}[]}
  */
 function repeats(line, { her = EMPTY, writer = UNWRITTEN, caller, turn, keep = [] }) {
   const out = [];
-  const mine = phrases(line, keep);
   const remembered = believes(her, turn).lines;
-  for (const phrase of mine) {
+  for (const phrase of phrases(line, keep)) {
     const earlier = remembered.filter((l) => phrases(l.line, keep).includes(phrase));
     if (earlier.length) out.push({ phrase, from: 'her', degree: Math.max(...earlier.map((l) => l.degree)) });
-    if ((writer.phrases[phrase] || []).some((c) => c !== caller)) out.push({ phrase, from: 'writer', degree: 1 });
+    const others = othersWith(writer, phrase, caller).size;
+    if (others >= CALLERS) out.push({ phrase, from: 'writer', callers: others });
   }
   return out;
 }
 
 /**
  * What to do with a written line: speak it, send it back once, or keep it and
- * log it.
+ * log it — and which of her own words it says again.
  *
- * A repeat of the writer's own phrasing always sends the line back: no sheet
- * excuses the writer. A repeat of her own earlier words is passed to
- * `excused`, which is where her sheet decides — she has forgotten saying it,
- * she wants things repeated, or the agent is pressing her on something she
- * barely answered (Phil, 3 December, item 5). After REWRITES attempts a
- * failing line is kept and logged, so failures show in the measurements
- * rather than disappearing (item 6).
+ * Only the writer's repeats send a line back: no sheet excuses the writer.
+ * After REWRITES attempts a failing line is kept and logged, so failures show
+ * in the measurements rather than disappearing (Phil, 3 December, item 6).
+ * Her own repeats never send it back; they are returned as `hers`, each with
+ * how strongly she believes she said it, for the generator to be told.
  *
  * @param {string} line
  * @param {object} lists  as for `repeats`
- * @param {object} [options]
- * @param {number} [options.attempt]  rewrites already made of this line
- * @param {(r: {phrase: string, degree: number}) => boolean} options.excused
- *   whether her sheet excuses a repeat of her own words
- * @returns {{verdict: 'speak'|'rewrite'|'keep-and-log', repeats: object[], avoid: string[]}}
+ * @param {{attempt?: number}} [options]  rewrites already made of this line
+ * @returns {{verdict: 'speak'|'rewrite'|'keep-and-log', avoid: string[], hers: {phrase: string, degree: number}[]}}
  *   `avoid` is the phrases to name to the writer when sending it back
  */
-function review(line, lists, { attempt = 0, excused }) {
-  const found = repeats(line, lists).filter((r) => r.from === 'writer' || !excused(r));
-  if (!found.length) return { verdict: 'speak', repeats: [], avoid: [] };
-  const avoid = [...new Set(found.map((r) => r.phrase))];
-  return { verdict: attempt < REWRITES ? 'rewrite' : 'keep-and-log', repeats: found, avoid };
+function review(line, lists, { attempt = 0 } = {}) {
+  const found = repeats(line, lists);
+  const avoid = found.filter((r) => r.from === 'writer').map((r) => r.phrase);
+  const hers = found.filter((r) => r.from === 'her').map(({ phrase, degree }) => ({ phrase, degree }));
+  if (!avoid.length) return { verdict: 'speak', avoid, hers };
+  return { verdict: attempt < REWRITES ? 'rewrite' : 'keep-and-log', avoid, hers };
 }
 
-module.exports = { PHRASE, REWRITES, EMPTY, UNWRITTEN, words, phrases, say, believes, write, repeats, review };
+module.exports = { PHRASE, REWRITES, WINDOW, CALLERS, EMPTY, UNWRITTEN, words, phrases, say, believes, write, repeats, review };

@@ -57,3 +57,18 @@ number of the 280 lines that would be sent back:
 | 1 other caller | 215 | 82 | 57 |
 | 2 other callers | 137 | 29 | 13 |
 | 3 other callers | 64 | 8 | 0 |
+
+## Phil's rulings on the two problems, and what changed — 3 December
+
+- **The writer's list:** a phrase counts once it has been written for at
+  least two other callers within the last 40 lines. This replaces "never
+  fades" from item 2. It also settles my unraised rule that only *other*
+  callers count. The script now gives **29 of 280** lines sent back, matching
+  the table above. Still caught most: "can you tell me" (9), "you tell me
+  where" (9), "where it's got to" (3).
+- **Her own repeats:** never sent back. `review` now returns them as `hers`,
+  each with how strongly she believes she said it. The generator is told it
+  is a repeat, and her belief shapes how she says it. Putting that into words
+  is part of the prompt wiring, which waits on item three.
+- **Can she believe she said something she never did:** yes. Not built yet:
+  the inventions it needs were put to Phil first.
