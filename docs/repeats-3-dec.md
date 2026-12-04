@@ -117,3 +117,18 @@ every line the agent says. His rulings:
   Both are passed in as degrees until the engine can measure them (item
   three). "How soon after she speaks" is the dialogue fade itself, so it is
   not counted twice.
+
+## The curve's starting point — 4 December
+
+As first built, sloppiness alone gave her a 0.5 push on an ordinary answer:
+far too often for something that should be unusual. On Phil's "1, I think",
+the curve now starts near dark.
+
+| Her accuracy, spreads from her usual | +2 | +1 | 0 | −1 | −2 | −3 | −4 |
+|---|---|---|---|---|---|---|---|
+| Push toward "I already told you" | 0.02 | 0.05 | 0.12 | 0.27 | 0.50 | 0.73 | 0.88 |
+
+Half is placed at two spreads below her usual. That is `TAIL` in
+`answer.js`, where the engine already says a count has gone into her tail,
+so no new number was needed. The steepness is still Claude's guess and was
+not ruled on.

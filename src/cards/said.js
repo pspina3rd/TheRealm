@@ -1,6 +1,6 @@
 'use strict';
 
-const { RETAIN } = require('./answer');
+const { RETAIN, TAIL } = require('./answer');
 
 /**
  * What has been said, kept two ways, and the check a written line goes
@@ -106,12 +106,16 @@ const anyOf = (degrees) => 1 - degrees.reduce((left, d) => left * (1 - clamp(d))
 
 /**
  * How far below her usual her accuracy landed, as a degree that never stops
- * moving: an S-shaped curve, 0.5 at her usual, rising as accuracy falls
- * (Phil, 3 December, 2a). Accuracy arrives in spreads of her own curve, so a
- * customer who usually varies widely is already moved less by a big swing.
- * The curve's steepness, one spread per unit, is Claude's guess.
+ * moving: an S-shaped curve rising as accuracy falls (Phil, 3 December, 2a).
+ * It starts near nothing on an ordinary answer, about 0.12, and reaches half
+ * where her accuracy enters the low tail of her own curve, TAIL spreads
+ * below her usual (Phil, 4 December: "1, I think"), so "I already told you"
+ * from carelessness alone is uncommon unless she is having a careless moment.
+ * Accuracy arrives in spreads of her own curve, so a customer who usually
+ * varies widely is already moved less by a big swing. The curve's steepness,
+ * one spread per unit, is Claude's guess.
  */
-const inaccuracyOf = (accuracy) => 1 / (1 + Math.exp(accuracy));
+const inaccuracyOf = (accuracy) => 1 / (1 + Math.exp(accuracy + TAIL));
 
 /**
  * How far she leans towards believing she has said something she has not.

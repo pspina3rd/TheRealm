@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert');
-const { RETAIN } = require('./answer');
+const { RETAIN, TAIL } = require('./answer');
 const {
   PHRASE, REWRITES, WINDOW, CALLERS, EMPTY, UNWRITTEN, words, phrases, leanToMisremember, say, misremember, hear, believes, write, repeats, review,
 } = require('./said');
@@ -183,7 +183,7 @@ test('the strongest reason counts most, and her lean never passes 1', () => {
   const strong = leanToMisremember({ knows: 0.9, inSystem: 0, accuracy: 10 });
   assert.ok(strong >= 0.9 && strong < 1);
   assert.ok(leanToMisremember({ knows: 1, inSystem: 1, accuracy: -50 }) <= 1);
-  assert.ok(near(leanToMisremember({ knows: 0, inSystem: 0, accuracy: 0 }), 0.5));
+  assert.ok(near(leanToMisremember({ knows: 0, inSystem: 0, accuracy: -TAIL }), 0.5));
 });
 
 test('accuracy never stops moving her lean, even far out on her curve', () => {
@@ -193,7 +193,7 @@ test('accuracy never stops moving her lean, even far out on her curve', () => {
 
 test('out-of-range sheet values are held between 0 and 1', () => {
   assert.ok(near(leanToMisremember({ knows: 5, inSystem: -5, accuracy: 0 }), 1));
-  assert.ok(near(leanToMisremember({ knows: -5, inSystem: -5, accuracy: 0 }), 0.5));
+  assert.ok(near(leanToMisremember({ knows: -5, inSystem: -5, accuracy: -TAIL }), 0.5));
 });
 
 test('she can believe she gave a fact she has and never gave, held at her lean', () => {
@@ -251,4 +251,11 @@ test('how strongly she takes the agent\'s words on is her lean times either reas
   assert.ok(rising(SWEEP.map((v) => taken(v, 0.3))));
   assert.ok(rising(SWEEP.map((v) => taken(0.3, v))));
   assert.ok(rising(SWEEP.map((v) => taken(0.5, 0.5, v))));
+});
+
+test('carelessness alone gives only a small push on an ordinary answer', () => {
+  const ordinary = leanToMisremember({ knows: 0, inSystem: 0, accuracy: 0 });
+  assert.ok(ordinary > 0.1 && ordinary < 0.15);
+  assert.ok(leanToMisremember({ knows: 0, inSystem: 0, accuracy: -1 }) < 0.5);
+  assert.ok(leanToMisremember({ knows: 0, inSystem: 0, accuracy: -3 }) > 0.5);
 });
